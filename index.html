@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KazuMC — LifeSteal</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --purple:      #9b30ff;
+  --purple-dark: #5a0fa0;
+  --purple-deep: #1a0030;
+  --purple-mid:  #2d0a50;
+  --purple-glow: rgba(155, 48, 255, 0.7);
+  --amethyst:    #c77dff;
+  --pink-acc:    #ff4dff;
+  --white:       #f5f0ff;
+  --grass-top:   #5a9e3a;
+}
+
+body {
+  background: #0d0018;
+  color: var(--white);
+  font-family: 'VT323', monospace;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.bg-stars {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(90,15,160,0.35) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(155,48,255,0.2) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, rgba(199,125,255,0.1) 0%, transparent 45%),
+    #0d0018;
+}
+
+.bg-stars::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(199,125,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 5%,  rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 25%, rgba(199,125,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 10%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 40%, rgba(199,125,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 65%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 80%, rgba(199,125,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 68% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 75%, rgba(199,125,255,0.6) 0%, transparent 100%),
+    radial-gradient(2px 2px at 5%  90%, rgba(155,48,255,0.5)  0%, transparent 100%),
+    radial-gradient(2px 2px at 40% 95%, rgba(199,125,255,0.4) 0%, transparent 100%),
+    radial-gradient(2px 2px at 95% 85%, rgba(255,77,255,0.3)  0%, transparent 100%);
+}
+
+/* Ground blocks */
+.mc-ground {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.mc-row { display: flex; width: 100%; }
+.mc-block {
+  flex: 1; height: 32px; min-width: 32px;
+  border: 2px solid rgba(0,0,0,0.55);
+  position: relative;
+}
+.mc-block::before {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px; right: 2px; height: 4px;
+  background: rgba(255,255,255,0.13);
+}
+.mc-block.grass { background: linear-gradient(180deg, var(--grass-top) 30%, #6b4226 30%); }
+.mc-block.dirt  { background: #6b4226; }
+.mc-block.stone { background: #5c5c5c; }
+.mc-block.purp  { background: #4a1080; }
+.mc-block.purp2 { background: #6a22aa; }
+
+/* Row 2 below */
+.mc-block2 {
+  flex: 1; height: 32px; min-width: 32px;
+  border: 2px solid rgba(0,0,0,0.7);
+}
+.mc-block2.dirt  { background: #5a3218; }
+.mc-block2.stone { background: #484848; }
+.mc-block2.purp  { background: #380a60; }
+
+/* Falling pixels */
+.pixel-float { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.px {
+  position: absolute; opacity: 0;
+  animation: px-fall linear infinite;
+  image-rendering: pixelated;
+}
+@keyframes px-fall {
+  0%   { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+  8%   { opacity: .85; }
+  92%  { opacity: .5; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
+/* Layout */
+.wrap {
+  position: relative; z-index: 10;
+  width: min(820px, 96vw);
+  padding: 16px 16px 90px;
+  animation: rise 0.8s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Header tag */
+.header-tag {
+  text-align: center; margin-bottom: 18px;
+  animation: rise 0.8s 0.05s both;
+}
+.header-tag span {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px; letter-spacing: 3px;
+  color: var(--amethyst);
+  text-shadow: 0 0 8px var(--purple-glow);
+  padding: 5px 16px;
+  border: 2px solid rgba(155,48,255,0.4);
+  background: rgba(155,48,255,0.08);
+}
+
+/* Title */
+.title-block { text-align: center; margin-bottom: 4px; animation: rise 0.8s 0.1s both; }
+.title-main {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(28px, 8vw, 64px);
+  line-height: 1.15; letter-spacing: 4px;
+  color: #fff;
+  text-shadow: 4px 4px 0 var(--purple-dark), 8px 8px 0 rgba(90,15,160,0.45),
+               0 0 40px var(--purple-glow), 0 0 80px rgba(155,48,255,0.35);
+}
+.title-main .mc-accent {
+  color: var(--amethyst);
+  text-shadow: 4px 4px 0 #3a0070, 8px 8px 0 rgba(60,0,100,0.45),
+               0 0 40px rgba(199,125,255,0.9), 0 0 80px rgba(199,125,255,0.4);
+}
+
+/* LifeSteal badge */
+.ls-wrap { text-align: center; margin-bottom: 22px; animation: rise 0.8s 0.15s both; }
+.ls-badge {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(10px, 2.2vw, 15px);
+  letter-spacing: 2px; color: #fff;
+  background: linear-gradient(135deg, #5a0fa0 0%, var(--purple) 50%, var(--pink-acc) 100%);
+  padding: 9px 28px 7px;
+  border-top: 2px solid rgba(255,255,255,0.22);
+  border-left: 2px solid rgba(255,255,255,0.14);
+  border-bottom: 3px solid rgba(0,0,0,0.5);
+  border-right: 3px solid rgba(0,0,0,0.4);
+  box-shadow: 0 0 28px var(--purple-glow), inset 0 1px 0 rgba(255,255,255,0.18);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+  position: relative;
+}
+.ls-badge::before {
+  content: '';
+  position: absolute; top: 2px; left: 2px; right: 2px; height: 3px;
+  background: rgba(255,255,255,0.2);
+}
+
+/* Main card */
+.card {
+  background: rgba(12, 3, 24, 0.93);
+  border-top: 3px solid rgba(155,48,255,0.55);
+  border-left: 3px solid rgba(155,48,255,0.3);
+  border-bottom: 3px solid rgba(0,0,0,0.8);
+  border-right: 3px solid rgba(0,0,0,0.6);
+  padding: 30px 34px;
+  position: relative;
+  box-shadow: 0 0 60px rgba(155,48,255,0.22), 0 0 120px rgba(155,48,255,0.1),
+              inset 0 0 40px rgba(155,48,255,0.04);
+  animation: rise 0.8s 0.2s both;
+}
+.card::before {
+  content: '';
+  position: absolute; top: -1px; left: 24px; right: 24px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--purple), var(--amethyst), var(--purple), transparent);
+  box-shadow: 0 0 14px var(--purple-glow);
+}
+/* pixel corners */
+.card::after { content: ''; position: absolute; top: 4px; left: 4px; width: 10px; height: 10px; background: var(--purple); box-shadow: 0 0 6px var(--purple-glow); }
+.c-tr { position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; background: var(--purple); box-shadow: 0 0 6px var(--purple-glow); }
+.c-bl { position: absolute; bottom: 4px; left: 4px; width: 10px; height: 10px; background: var(--purple); box-shadow: 0 0 6px var(--purple-glow); }
+.c-br { position: absolute; bottom: 4px; right: 4px; width: 10px; height: 10px; background: var(--purple); box-shadow: 0 0 6px var(--purple-glow); }
+
+/* Launch row */
+.launch-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap;
+  margin-bottom: 26px; padding-bottom: 26px;
+  border-bottom: 2px solid rgba(155,48,255,0.14);
+}
+.launch-label {
+  font-family: 'Press Start 2P', monospace; font-size: 7px;
+  letter-spacing: 2px; color: rgba(199,125,255,0.5);
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.launch-date {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(16px, 3.5vw, 26px); color: var(--white); letter-spacing: 2px;
+  text-shadow: 3px 3px 0 var(--purple-dark);
+}
+.launch-time {
+  font-family: 'VT323', monospace;
+  font-size: clamp(60px, 13vw, 96px); line-height: .9;
+  color: var(--amethyst); letter-spacing: 2px;
+  text-shadow: 3px 3px 0 #3a0070, 0 0 30px var(--purple-glow), 0 0 60px rgba(155,48,255,0.35);
+}
+.time-tz { font-size: 20px; color: rgba(199,125,255,0.4); margin-left: 4px; }
+
+.divider-v {
+  width: 2px; align-self: stretch;
+  background: linear-gradient(180deg, transparent, rgba(155,48,255,0.3), transparent);
+}
+
+/* Countdown */
+.cd-label {
+  font-family: 'Press Start 2P', monospace; font-size: 7px;
+  letter-spacing: 2px; color: rgba(199,125,255,0.5);
+  text-align: right; text-transform: uppercase; margin-bottom: 10px;
+}
+.cd-timer { display: flex; gap: 8px; justify-content: flex-end; align-items: flex-start; }
+.cd-unit  { text-align: center; }
+.cd-num {
+  display: block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(18px, 4vw, 28px); color: #fff;
+  background: rgba(155,48,255,0.12);
+  border-top: 2px solid rgba(255,255,255,0.12);
+  border-left: 2px solid rgba(255,255,255,0.08);
+  border-bottom: 3px solid rgba(0,0,0,0.55);
+  border-right: 3px solid rgba(0,0,0,0.4);
+  padding: 7px 10px 5px; min-width: 52px;
+  text-shadow: 2px 2px 0 var(--purple-dark); line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.cd-lbl {
+  font-family: 'Press Start 2P', monospace; font-size: 6px;
+  letter-spacing: 1px; color: rgba(199,125,255,0.38);
+  margin-top: 6px; text-transform: uppercase;
+}
+.cd-colon {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(18px, 3.5vw, 26px);
+  color: var(--purple); margin-top: 12px;
+  animation: blink .8s step-end infinite;
+  text-shadow: 0 0 10px var(--purple-glow);
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* Features */
+.features {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 10px; margin-bottom: 24px;
+}
+.feat {
+  background: rgba(155,48,255,0.05);
+  border-top: 2px solid rgba(155,48,255,0.22);
+  border-left: 2px solid rgba(155,48,255,0.15);
+  border-bottom: 3px solid rgba(0,0,0,0.45);
+  border-right: 3px solid rgba(0,0,0,0.35);
+  padding: 14px 14px; display: flex; align-items: center; gap: 12px;
+  position: relative; transition: background .15s;
+}
+.feat::before {
+  content: ''; position: absolute;
+  top: 2px; left: 2px; right: 2px; height: 2px;
+  background: rgba(255,255,255,0.06);
+}
+.feat:hover { background: rgba(155,48,255,0.13); }
+.feat-icon { font-size: 24px; flex-shrink: 0; }
+.feat-text strong {
+  display: block; font-family: 'Press Start 2P', monospace;
+  font-size: 8px; color: var(--white); letter-spacing: 1px;
+  margin-bottom: 5px; text-shadow: 1px 1px 0 var(--purple-dark);
+}
+.feat-text span {
+  font-family: 'VT323', monospace; font-size: 15px;
+  color: rgba(199,125,255,0.58); letter-spacing: .5px;
+}
+
+/* CTA */
+.cta-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.ip-box { display: flex; align-items: stretch; }
+.ip-label {
+  font-family: 'Press Start 2P', monospace; font-size: 10px; letter-spacing: 1px;
+  padding: 10px 14px; background: var(--purple-dark); color: var(--amethyst);
+  border-top: 2px solid rgba(255,255,255,0.15); border-left: 2px solid rgba(255,255,255,0.1);
+  border-bottom: 3px solid rgba(0,0,0,0.5); border-right: none;
+  text-shadow: 1px 1px 0 #1a0035; display: flex; align-items: center;
+}
+.ip-value {
+  font-family: 'VT323', monospace; font-size: 20px; letter-spacing: 2px;
+  padding: 10px 18px; background: rgba(0,0,0,0.5);
+  border-top: 2px solid rgba(155,48,255,0.3); border-left: none;
+  border-bottom: 3px solid rgba(0,0,0,0.6); border-right: 3px solid rgba(0,0,0,0.4);
+  color: var(--white); cursor: pointer; transition: background .15s;
+  display: flex; align-items: center; white-space: nowrap;
+}
+.ip-value:hover { background: rgba(155,48,255,0.12); }
+
+.cta-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(8px, 1.6vw, 11px); letter-spacing: 1px; color: #fff;
+  background: linear-gradient(180deg, #7a28d0 0%, #5a0fa0 100%);
+  border-top: 2px solid rgba(255,255,255,0.22);
+  border-left: 2px solid rgba(255,255,255,0.14);
+  border-bottom: 4px solid #2d0060;
+  border-right: 3px solid rgba(0,0,0,0.5);
+  padding: 14px 26px 12px; cursor: pointer;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.6); white-space: nowrap;
+  box-shadow: 0 0 22px var(--purple-glow), inset 0 1px 0 rgba(255,255,255,0.18);
+  transition: transform .1s, box-shadow .1s;
+}
+.cta-btn:hover {
+  background: linear-gradient(180deg, #8f35e8 0%, #6a1fb8 100%);
+  box-shadow: 0 0 40px var(--purple-glow), 0 0 70px rgba(155,48,255,0.28), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.cta-btn:active { transform: translateY(4px); border-bottom-width: 0; }
+
+/* Bottom */
+.bottom-bar { text-align: center; margin-top: 18px; animation: rise 0.8s 0.35s both; }
+.bottom-bar span {
+  font-family: 'Press Start 2P', monospace; font-size: 7px;
+  letter-spacing: 2px; color: rgba(199,125,255,0.18); text-transform: uppercase;
+}
+
+/* Responsive */
+@media (max-width: 540px) {
+  .card { padding: 18px 14px; }
+  .launch-row { flex-direction: column; align-items: flex-start; }
+  .cd-label { text-align: left; }
+  .cd-timer { justify-content: flex-start; }
+  .cta-row { flex-direction: column; align-items: flex-start; }
+  .divider-v { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-stars"></div>
+<div class="pixel-float" id="pxfloat"></div>
+<div class="mc-ground" id="ground"></div>
+
+<div class="wrap">
+
+  <div class="header-tag">
+    <span>⚡ ANÚNCIO OFICIAL ⚡</span>
+  </div>
+
+  <div class="title-block">
+    <div class="title-main">KAZU<span class="mc-accent">MC</span></div>
+  </div>
+
+  <div class="ls-wrap">
+    <div class="ls-badge">💀 &nbsp;LIFESTEAL&nbsp; 💀</div>
+  </div>
+
+  <div class="card">
+    <div class="c-tr"></div>
+    <div class="c-bl"></div>
+    <div class="c-br"></div>
+
+    <div class="launch-row">
+      <div>
+        <div class="launch-label">▶ Abertura do servidor</div>
+        <div class="launch-date">AMANHÃ</div>
+        <div class="launch-time">18<span style="opacity:.35">:</span>00<span class="time-tz">BRT</span></div>
+      </div>
+
+      <div class="divider-v"></div>
+
+      <div>
+        <div class="cd-label">▶ Contagem regressiva</div>
+        <div class="cd-timer">
+          <div class="cd-unit"><span class="cd-num" id="cd-h">--</span><div class="cd-lbl">Horas</div></div>
+          <div class="cd-colon">:</div>
+          <div class="cd-unit"><span class="cd-num" id="cd-m">--</span><div class="cd-lbl">Min</div></div>
+          <div class="cd-colon">:</div>
+          <div class="cd-unit"><span class="cd-num" id="cd-s">--</span><div class="cd-lbl">Seg</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feat"><span class="feat-icon">❤️</span><div class="feat-text"><strong>LifeSteal</strong><span>Roube corações dos inimigos</span></div></div>
+      <div class="feat"><span class="feat-icon">⚔️</span><div class="feat-text"><strong>PvP Intenso</strong><span>Combate brutal e competitivo</span></div></div>
+      <div class="feat"><span class="feat-icon">💀</span><div class="feat-text"><strong>Eliminação</strong><span>Perca tudo ao morrer</span></div></div>
+      <div class="feat"><span class="feat-icon">🔮</span><div class="feat-text"><strong>Temporada</strong><span>Rankeado sazonal</span></div></div>
+    </div>
+
+    <div class="cta-row">
+      <div class="ip-box">
+        <div class="ip-label">IP</div>
+        <div class="ip-value" onclick="copyIP(this)">play.kazumc.com.br</div>
+      </div>
+      <button class="cta-btn" onclick="copyIP(document.querySelector('.ip-value'))">▶ ENTRAR NO SERVIDOR</button>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <span>KazuMC · 2025 · Todos os direitos reservados</span>
+  </div>
+
+</div>
+
+<script>
+// Countdown
+function getTarget() {
+  const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(18,0,0,0); return t;
+}
+function pad(n) { return String(n).padStart(2,'0'); }
+function tick() {
+  const diff = getTarget() - Date.now();
+  if (diff <= 0) { ['cd-h','cd-m','cd-s'].forEach(id=>document.getElementById(id).textContent='00'); return; }
+  document.getElementById('cd-h').textContent = pad(Math.floor(diff/3600000));
+  document.getElementById('cd-m').textContent = pad(Math.floor((diff%3600000)/60000));
+  document.getElementById('cd-s').textContent = pad(Math.floor((diff%60000)/1000));
+}
+tick(); setInterval(tick, 1000);
+
+// Copy IP
+function copyIP(el) {
+  navigator.clipboard?.writeText('play.kazumc.com.br').catch(()=>{});
+  const orig = el.textContent; el.textContent = '✓ Copiado!';
+  setTimeout(()=>{ el.textContent = orig; }, 1500);
+}
+
+// Ground blocks
+const gEl = document.getElementById('ground');
+const types = ['grass','grass','dirt','purp','stone','purp2','dirt','grass','purp','stone'];
+const types2 = ['dirt','stone','purp','dirt','stone','purp','stone','dirt','purp','dirt'];
+const cols = Math.ceil(window.innerWidth / 32) + 4;
+
+const row1 = document.createElement('div'); row1.className = 'mc-row';
+const row2 = document.createElement('div'); row2.className = 'mc-row';
+for (let i = 0; i < cols; i++) {
+  const b1 = document.createElement('div'); b1.className = 'mc-block ' + types[i % types.length]; row1.appendChild(b1);
+  const b2 = document.createElement('div'); b2.className = 'mc-block2 ' + types2[i % types2.length]; row2.appendChild(b2);
+}
+gEl.appendChild(row1); gEl.appendChild(row2);
+
+// Falling pixels
+const pxc = document.getElementById('pxfloat');
+const COLORS = ['#9b30ff','#c77dff','#5a0fa0','#ff4dff','#7a28d0','#6a22aa','#b44dff'];
+const EMOJIS = ['💜','⚔️','💀','🔮','✨','🟪'];
+for (let i = 0; i < 32; i++) {
+  const el = document.createElement('div');
+  el.className = 'px';
+  if (Math.random() < 0.2) {
+    el.textContent = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    el.style.fontSize = (Math.random()*12+8)+'px';
+  } else {
+    const s = (Math.random()*10+4); el.style.width=s+'px'; el.style.height=s+'px';
+    el.style.background = COLORS[Math.floor(Math.random()*COLORS.length)];
+    el.style.borderRadius = '1px';
+    el.style.boxShadow = '0 0 5px '+COLORS[0];
+  }
+  el.style.left = Math.random()*100+'vw';
+  el.style.animationDuration = (Math.random()*10+6)+'s';
+  el.style.animationDelay = (Math.random()*10)+'s';
+  pxc.appendChild(el);
+}
+</script>
+</body>
+</html>
