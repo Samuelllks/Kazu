@@ -4,480 +4,696 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KazuMC — LifeSteal</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 
-:root {
-  --purple:      #9b30ff;
-  --purple-dark: #5a0fa0;
-  --purple-deep: #1a0030;
-  --purple-mid:  #2d0a50;
-  --purple-glow: rgba(155, 48, 255, 0.7);
-  --amethyst:    #c77dff;
-  --pink-acc:    #ff4dff;
-  --white:       #f5f0ff;
-  --grass-top:   #5a9e3a;
-}
-
-body {
-  background: #0d0018;
-  color: var(--white);
-  font-family: 'VT323', monospace;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-x: hidden;
-  position: relative;
+:root{
+  --p0:#0a0010;
+  --p1:#12002a;
+  --p2:#1e0040;
+  --pu:#7c3aed;
+  --pm:#a855f7;
+  --pl:#c084fc;
+  --pk:#e879f9;
+  --pw:#faf5ff;
+  --pg:rgba(168,85,247,0.15);
+  --pglow:rgba(168,85,247,0.6);
+  --pkglow:rgba(232,121,249,0.5);
 }
 
-.bg-stars {
-  position: fixed; inset: 0; z-index: 0;
-  background:
-    radial-gradient(ellipse at 20% 50%, rgba(90,15,160,0.35) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 20%, rgba(155,48,255,0.2) 0%, transparent 50%),
-    radial-gradient(ellipse at 60% 80%, rgba(199,125,255,0.1) 0%, transparent 45%),
-    #0d0018;
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--p0);
+  color:var(--pw);
+  font-family:'Syne',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:none;
 }
 
-.bg-stars::before {
-  content: '';
-  position: absolute; inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 10% 15%, rgba(199,125,255,0.8) 0%, transparent 100%),
-    radial-gradient(1px 1px at 30% 5%,  rgba(255,255,255,0.5) 0%, transparent 100%),
-    radial-gradient(1px 1px at 55% 25%, rgba(199,125,255,0.6) 0%, transparent 100%),
-    radial-gradient(1px 1px at 75% 10%, rgba(255,255,255,0.4) 0%, transparent 100%),
-    radial-gradient(1px 1px at 90% 40%, rgba(199,125,255,0.7) 0%, transparent 100%),
-    radial-gradient(1px 1px at 15% 65%, rgba(255,255,255,0.3) 0%, transparent 100%),
-    radial-gradient(1px 1px at 45% 80%, rgba(199,125,255,0.5) 0%, transparent 100%),
-    radial-gradient(1px 1px at 68% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
-    radial-gradient(1px 1px at 85% 75%, rgba(199,125,255,0.6) 0%, transparent 100%),
-    radial-gradient(2px 2px at 5%  90%, rgba(155,48,255,0.5)  0%, transparent 100%),
-    radial-gradient(2px 2px at 40% 95%, rgba(199,125,255,0.4) 0%, transparent 100%),
-    radial-gradient(2px 2px at 95% 85%, rgba(255,77,255,0.3)  0%, transparent 100%);
+/* ── CUSTOM CURSOR ── */
+.cursor{
+  position:fixed;width:12px;height:12px;
+  background:var(--pk);border-radius:0;
+  pointer-events:none;z-index:9999;
+  mix-blend-mode:difference;
+  transition:transform .1s;
+  transform:translate(-50%,-50%);
+  image-rendering:pixelated;
+}
+.cursor-trail{
+  position:fixed;width:6px;height:6px;
+  background:var(--pm);border-radius:0;
+  pointer-events:none;z-index:9998;
+  opacity:.5;
+  transform:translate(-50%,-50%);
+  image-rendering:pixelated;
+  transition:left .08s,top .08s;
 }
 
-/* Ground blocks */
-.mc-ground {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-.mc-row { display: flex; width: 100%; }
-.mc-block {
-  flex: 1; height: 32px; min-width: 32px;
-  border: 2px solid rgba(0,0,0,0.55);
-  position: relative;
-}
-.mc-block::before {
-  content: '';
-  position: absolute;
-  top: 2px; left: 2px; right: 2px; height: 4px;
-  background: rgba(255,255,255,0.13);
-}
-.mc-block.grass { background: linear-gradient(180deg, var(--grass-top) 30%, #6b4226 30%); }
-.mc-block.dirt  { background: #6b4226; }
-.mc-block.stone { background: #5c5c5c; }
-.mc-block.purp  { background: #4a1080; }
-.mc-block.purp2 { background: #6a22aa; }
-
-/* Row 2 below */
-.mc-block2 {
-  flex: 1; height: 32px; min-width: 32px;
-  border: 2px solid rgba(0,0,0,0.7);
-}
-.mc-block2.dirt  { background: #5a3218; }
-.mc-block2.stone { background: #484848; }
-.mc-block2.purp  { background: #380a60; }
-
-/* Falling pixels */
-.pixel-float { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.px {
-  position: absolute; opacity: 0;
-  animation: px-fall linear infinite;
-  image-rendering: pixelated;
-}
-@keyframes px-fall {
-  0%   { transform: translateY(-40px) rotate(0deg); opacity: 0; }
-  8%   { opacity: .85; }
-  92%  { opacity: .5; }
-  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+/* ── CANVAS BG ── */
+#bg-canvas{
+  position:fixed;inset:0;z-index:0;
+  opacity:.7;
 }
 
-/* Layout */
-.wrap {
-  position: relative; z-index: 10;
-  width: min(820px, 96vw);
-  padding: 16px 16px 90px;
-  animation: rise 0.8s cubic-bezier(.16,1,.3,1) both;
-}
-@keyframes rise {
-  from { opacity: 0; transform: translateY(32px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* ── NOISE GRAIN ── */
+.grain{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.035;
 }
 
-/* Header tag */
-.header-tag {
-  text-align: center; margin-bottom: 18px;
-  animation: rise 0.8s 0.05s both;
-}
-.header-tag span {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px; letter-spacing: 3px;
-  color: var(--amethyst);
-  text-shadow: 0 0 8px var(--purple-glow);
-  padding: 5px 16px;
-  border: 2px solid rgba(155,48,255,0.4);
-  background: rgba(155,48,255,0.08);
+/* ── MAIN WRAPPER ── */
+.page{
+  position:relative;z-index:10;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 20px 60px;
+  gap:0;
 }
 
-/* Title */
-.title-block { text-align: center; margin-bottom: 4px; animation: rise 0.8s 0.1s both; }
-.title-main {
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(28px, 8vw, 64px);
-  line-height: 1.15; letter-spacing: 4px;
-  color: #fff;
-  text-shadow: 4px 4px 0 var(--purple-dark), 8px 8px 0 rgba(90,15,160,0.45),
-               0 0 40px var(--purple-glow), 0 0 80px rgba(155,48,255,0.35);
+/* ── TOP STRIP ── */
+.top-strip{
+  width:100%;max-width:860px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:48px;
+  opacity:0;animation:up .8s .1s cubic-bezier(.16,1,.3,1) forwards;
 }
-.title-main .mc-accent {
-  color: var(--amethyst);
-  text-shadow: 4px 4px 0 #3a0070, 8px 8px 0 rgba(60,0,100,0.45),
-               0 0 40px rgba(199,125,255,0.9), 0 0 80px rgba(199,125,255,0.4);
+.strip-line{
+  flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(168,85,247,.4),transparent);
 }
-
-/* LifeSteal badge */
-.ls-wrap { text-align: center; margin-bottom: 22px; animation: rise 0.8s 0.15s both; }
-.ls-badge {
-  display: inline-block;
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(10px, 2.2vw, 15px);
-  letter-spacing: 2px; color: #fff;
-  background: linear-gradient(135deg, #5a0fa0 0%, var(--purple) 50%, var(--pink-acc) 100%);
-  padding: 9px 28px 7px;
-  border-top: 2px solid rgba(255,255,255,0.22);
-  border-left: 2px solid rgba(255,255,255,0.14);
-  border-bottom: 3px solid rgba(0,0,0,0.5);
-  border-right: 3px solid rgba(0,0,0,0.4);
-  box-shadow: 0 0 28px var(--purple-glow), inset 0 1px 0 rgba(255,255,255,0.18);
-  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
-  position: relative;
-}
-.ls-badge::before {
-  content: '';
-  position: absolute; top: 2px; left: 2px; right: 2px; height: 3px;
-  background: rgba(255,255,255,0.2);
+.strip-tag{
+  font-family:'Press Start 2P',monospace;
+  font-size:8px;letter-spacing:3px;
+  color:var(--pm);padding:0 20px;
+  text-shadow:0 0 12px var(--pglow);
 }
 
-/* Main card */
-.card {
-  background: rgba(12, 3, 24, 0.93);
-  border-top: 3px solid rgba(155,48,255,0.55);
-  border-left: 3px solid rgba(155,48,255,0.3);
-  border-bottom: 3px solid rgba(0,0,0,0.8);
-  border-right: 3px solid rgba(0,0,0,0.6);
-  padding: 30px 34px;
-  position: relative;
-  box-shadow: 0 0 60px rgba(155,48,255,0.22), 0 0 120px rgba(155,48,255,0.1),
-              inset 0 0 40px rgba(155,48,255,0.04);
-  animation: rise 0.8s 0.2s both;
-}
-.card::before {
-  content: '';
-  position: absolute; top: -1px; left: 24px; right: 24px; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--purple), var(--amethyst), var(--purple), transparent);
-  box-shadow: 0 0 14px var(--purple-glow);
-}
-/* pixel corners */
-.card::after { content: ''; position: absolute; top: 4px; left: 4px; width: 10px; height: 10px; background: var(--purple); box-shadow: 0 0 6px var(--purple-glow); }
-.c-tr { position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; background: var(--purple); box-shadow: 0 0 6px var(--purple-glow); }
-.c-bl { position: absolute; bottom: 4px; left: 4px; width: 10px; height: 10px; background: var(--purple); box-shadow: 0 0 6px var(--purple-glow); }
-.c-br { position: absolute; bottom: 4px; right: 4px; width: 10px; height: 10px; background: var(--purple); box-shadow: 0 0 6px var(--purple-glow); }
-
-/* Launch row */
-.launch-row {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 20px; flex-wrap: wrap;
-  margin-bottom: 26px; padding-bottom: 26px;
-  border-bottom: 2px solid rgba(155,48,255,0.14);
-}
-.launch-label {
-  font-family: 'Press Start 2P', monospace; font-size: 7px;
-  letter-spacing: 2px; color: rgba(199,125,255,0.5);
-  text-transform: uppercase; margin-bottom: 10px;
-}
-.launch-date {
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(16px, 3.5vw, 26px); color: var(--white); letter-spacing: 2px;
-  text-shadow: 3px 3px 0 var(--purple-dark);
-}
-.launch-time {
-  font-family: 'VT323', monospace;
-  font-size: clamp(60px, 13vw, 96px); line-height: .9;
-  color: var(--amethyst); letter-spacing: 2px;
-  text-shadow: 3px 3px 0 #3a0070, 0 0 30px var(--purple-glow), 0 0 60px rgba(155,48,255,0.35);
-}
-.time-tz { font-size: 20px; color: rgba(199,125,255,0.4); margin-left: 4px; }
-
-.divider-v {
-  width: 2px; align-self: stretch;
-  background: linear-gradient(180deg, transparent, rgba(155,48,255,0.3), transparent);
+/* ── HERO ── */
+.hero{
+  text-align:center;
+  margin-bottom:56px;
+  opacity:0;animation:up .9s .2s cubic-bezier(.16,1,.3,1) forwards;
 }
 
-/* Countdown */
-.cd-label {
-  font-family: 'Press Start 2P', monospace; font-size: 7px;
-  letter-spacing: 2px; color: rgba(199,125,255,0.5);
-  text-align: right; text-transform: uppercase; margin-bottom: 10px;
-}
-.cd-timer { display: flex; gap: 8px; justify-content: flex-end; align-items: flex-start; }
-.cd-unit  { text-align: center; }
-.cd-num {
-  display: block;
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(18px, 4vw, 28px); color: #fff;
-  background: rgba(155,48,255,0.12);
-  border-top: 2px solid rgba(255,255,255,0.12);
-  border-left: 2px solid rgba(255,255,255,0.08);
-  border-bottom: 3px solid rgba(0,0,0,0.55);
-  border-right: 3px solid rgba(0,0,0,0.4);
-  padding: 7px 10px 5px; min-width: 52px;
-  text-shadow: 2px 2px 0 var(--purple-dark); line-height: 1;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-}
-.cd-lbl {
-  font-family: 'Press Start 2P', monospace; font-size: 6px;
-  letter-spacing: 1px; color: rgba(199,125,255,0.38);
-  margin-top: 6px; text-transform: uppercase;
-}
-.cd-colon {
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(18px, 3.5vw, 26px);
-  color: var(--purple); margin-top: 12px;
-  animation: blink .8s step-end infinite;
-  text-shadow: 0 0 10px var(--purple-glow);
-}
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-
-/* Features */
-.features {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
-  gap: 10px; margin-bottom: 24px;
-}
-.feat {
-  background: rgba(155,48,255,0.05);
-  border-top: 2px solid rgba(155,48,255,0.22);
-  border-left: 2px solid rgba(155,48,255,0.15);
-  border-bottom: 3px solid rgba(0,0,0,0.45);
-  border-right: 3px solid rgba(0,0,0,0.35);
-  padding: 14px 14px; display: flex; align-items: center; gap: 12px;
-  position: relative; transition: background .15s;
-}
-.feat::before {
-  content: ''; position: absolute;
-  top: 2px; left: 2px; right: 2px; height: 2px;
-  background: rgba(255,255,255,0.06);
-}
-.feat:hover { background: rgba(155,48,255,0.13); }
-.feat-icon { font-size: 24px; flex-shrink: 0; }
-.feat-text strong {
-  display: block; font-family: 'Press Start 2P', monospace;
-  font-size: 8px; color: var(--white); letter-spacing: 1px;
-  margin-bottom: 5px; text-shadow: 1px 1px 0 var(--purple-dark);
-}
-.feat-text span {
-  font-family: 'VT323', monospace; font-size: 15px;
-  color: rgba(199,125,255,0.58); letter-spacing: .5px;
+.eyebrow{
+  font-family:'Press Start 2P',monospace;
+  font-size:9px;letter-spacing:4px;
+  color:var(--pk);
+  text-shadow:0 0 16px var(--pkglow);
+  margin-bottom:20px;
+  display:block;
 }
 
-/* CTA */
-.cta-row {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 14px; flex-wrap: wrap;
+.kazu-title{
+  font-family:'Orbitron',monospace;
+  font-weight:900;
+  font-size:clamp(52px,14vw,120px);
+  line-height:.88;
+  letter-spacing:-2px;
+  position:relative;
+  display:inline-block;
 }
-.ip-box { display: flex; align-items: stretch; }
-.ip-label {
-  font-family: 'Press Start 2P', monospace; font-size: 10px; letter-spacing: 1px;
-  padding: 10px 14px; background: var(--purple-dark); color: var(--amethyst);
-  border-top: 2px solid rgba(255,255,255,0.15); border-left: 2px solid rgba(255,255,255,0.1);
-  border-bottom: 3px solid rgba(0,0,0,0.5); border-right: none;
-  text-shadow: 1px 1px 0 #1a0035; display: flex; align-items: center;
+.kazu-k{
+  color:#fff;
+  text-shadow:
+    0 0 40px rgba(255,255,255,.3),
+    0 2px 0 rgba(100,0,180,.8),
+    0 4px 0 rgba(80,0,140,.6),
+    0 8px 30px rgba(0,0,0,.8);
 }
-.ip-value {
-  font-family: 'VT323', monospace; font-size: 20px; letter-spacing: 2px;
-  padding: 10px 18px; background: rgba(0,0,0,0.5);
-  border-top: 2px solid rgba(155,48,255,0.3); border-left: none;
-  border-bottom: 3px solid rgba(0,0,0,0.6); border-right: 3px solid rgba(0,0,0,0.4);
-  color: var(--white); cursor: pointer; transition: background .15s;
-  display: flex; align-items: center; white-space: nowrap;
-}
-.ip-value:hover { background: rgba(155,48,255,0.12); }
-
-.cta-btn {
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(8px, 1.6vw, 11px); letter-spacing: 1px; color: #fff;
-  background: linear-gradient(180deg, #7a28d0 0%, #5a0fa0 100%);
-  border-top: 2px solid rgba(255,255,255,0.22);
-  border-left: 2px solid rgba(255,255,255,0.14);
-  border-bottom: 4px solid #2d0060;
-  border-right: 3px solid rgba(0,0,0,0.5);
-  padding: 14px 26px 12px; cursor: pointer;
-  text-shadow: 2px 2px 0 rgba(0,0,0,0.6); white-space: nowrap;
-  box-shadow: 0 0 22px var(--purple-glow), inset 0 1px 0 rgba(255,255,255,0.18);
-  transition: transform .1s, box-shadow .1s;
-}
-.cta-btn:hover {
-  background: linear-gradient(180deg, #8f35e8 0%, #6a1fb8 100%);
-  box-shadow: 0 0 40px var(--purple-glow), 0 0 70px rgba(155,48,255,0.28), inset 0 1px 0 rgba(255,255,255,0.2);
-}
-.cta-btn:active { transform: translateY(4px); border-bottom-width: 0; }
-
-/* Bottom */
-.bottom-bar { text-align: center; margin-top: 18px; animation: rise 0.8s 0.35s both; }
-.bottom-bar span {
-  font-family: 'Press Start 2P', monospace; font-size: 7px;
-  letter-spacing: 2px; color: rgba(199,125,255,0.18); text-transform: uppercase;
+.kazu-mc{
+  color:var(--pl);
+  text-shadow:
+    0 0 40px var(--pglow),
+    0 0 80px rgba(168,85,247,.4),
+    0 2px 0 rgba(60,0,120,.8),
+    0 4px 0 rgba(40,0,80,.6);
 }
 
-/* Responsive */
-@media (max-width: 540px) {
-  .card { padding: 18px 14px; }
-  .launch-row { flex-direction: column; align-items: flex-start; }
-  .cd-label { text-align: left; }
-  .cd-timer { justify-content: flex-start; }
-  .cta-row { flex-direction: column; align-items: flex-start; }
-  .divider-v { display: none; }
+/* Glitch effect on hover */
+.kazu-title:hover .kazu-k{animation:glitch .4s steps(2) infinite;}
+.kazu-title:hover .kazu-mc{animation:glitch2 .4s steps(2) infinite;}
+@keyframes glitch{
+  0%{text-shadow:2px 0 var(--pk),0 0 40px rgba(255,255,255,.3),-2px 0 var(--pm)}
+  50%{text-shadow:-2px 0 var(--pm),0 0 40px rgba(255,255,255,.3),2px 0 var(--pk)}
+  100%{text-shadow:2px 0 var(--pk),0 0 40px rgba(255,255,255,.3),-2px 0 var(--pm)}
+}
+@keyframes glitch2{
+  0%{text-shadow:2px 0 #fff,0 0 40px var(--pglow),-2px 0 var(--pk)}
+  50%{text-shadow:-2px 0 var(--pk),0 0 80px rgba(168,85,247,.4),2px 0 #fff}
+  100%{text-shadow:2px 0 #fff,0 0 40px var(--pglow),-2px 0 var(--pk)}
+}
+
+/* LifeSteal pill */
+.ls-pill{
+  display:inline-flex;align-items:center;gap:10px;
+  margin-top:22px;
+  padding:10px 28px;
+  background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(232,121,249,.15));
+  border:1px solid rgba(168,85,247,.5);
+  border-radius:2px;
+  font-family:'Orbitron',monospace;
+  font-size:clamp(13px,3vw,20px);
+  font-weight:700;
+  letter-spacing:6px;
+  color:var(--pl);
+  text-shadow:0 0 20px var(--pglow);
+  box-shadow:0 0 30px rgba(168,85,247,.15),inset 0 1px 0 rgba(255,255,255,.08);
+  position:relative;overflow:hidden;
+}
+.ls-pill::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(168,85,247,.12) 50%,transparent 100%);
+  transform:translateX(-100%);
+  animation:shimmer 3s 1s infinite;
+}
+@keyframes shimmer{to{transform:translateX(200%)}}
+
+/* ── COUNTDOWN ── */
+.cd-section{
+  margin-bottom:48px;
+  opacity:0;animation:up .9s .3s cubic-bezier(.16,1,.3,1) forwards;
+  text-align:center;
+}
+.cd-label{
+  font-family:'Press Start 2P',monospace;
+  font-size:8px;letter-spacing:3px;
+  color:rgba(192,132,252,.5);
+  margin-bottom:20px;text-transform:uppercase;
+}
+.cd-row{
+  display:flex;align-items:flex-start;justify-content:center;gap:8px;
+}
+.cd-unit{text-align:center;}
+.cd-num{
+  font-family:'Orbitron',monospace;
+  font-weight:900;
+  font-size:clamp(42px,10vw,80px);
+  line-height:1;
+  color:#fff;
+  display:block;
+  width:clamp(80px,16vw,130px);
+  padding:16px 8px 12px;
+  background:linear-gradient(180deg,rgba(124,58,237,.2) 0%,rgba(10,0,16,.8) 100%);
+  border:1px solid rgba(168,85,247,.3);
+  border-top:2px solid rgba(168,85,247,.6);
+  border-bottom:1px solid rgba(0,0,0,.6);
+  text-shadow:0 0 30px var(--pglow),0 2px 0 rgba(0,0,0,.8);
+  box-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);
+  position:relative;overflow:hidden;
+}
+.cd-num::after{
+  content:'';position:absolute;
+  left:0;right:0;top:50%;height:1px;
+  background:rgba(168,85,247,.12);
+}
+.cd-unit-lbl{
+  font-family:'Press Start 2P',monospace;
+  font-size:7px;letter-spacing:2px;
+  color:rgba(192,132,252,.4);
+  margin-top:10px;text-transform:uppercase;
+}
+.cd-sep{
+  font-family:'Orbitron',monospace;font-weight:900;
+  font-size:clamp(36px,8vw,64px);
+  color:var(--pm);
+  text-shadow:0 0 20px var(--pglow);
+  margin-top:14px;
+  animation:blink 1s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* Launch time badge */
+.launch-badge{
+  margin-top:20px;
+  display:inline-flex;align-items:center;gap:16px;
+  padding:12px 32px;
+  background:rgba(232,121,249,.08);
+  border:1px solid rgba(232,121,249,.3);
+  border-radius:2px;
+}
+.launch-when{
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:clamp(14px,3vw,20px);
+  color:rgba(250,245,255,.7);letter-spacing:2px;
+}
+.launch-time{
+  font-family:'Orbitron',monospace;font-weight:700;
+  font-size:clamp(18px,4vw,28px);
+  color:var(--pk);letter-spacing:3px;
+  text-shadow:0 0 20px var(--pkglow);
+}
+
+/* ── FEATURE CARDS ── */
+.features{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  width:100%;max-width:860px;
+  margin-bottom:40px;
+  opacity:0;animation:up .9s .4s cubic-bezier(.16,1,.3,1) forwards;
+}
+@media(max-width:680px){.features{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:400px){.features{grid-template-columns:1fr;}}
+
+.feat{
+  padding:20px 16px;
+  background:linear-gradient(160deg,rgba(124,58,237,.1),rgba(10,0,16,.6));
+  border:1px solid rgba(168,85,247,.18);
+  border-top:1px solid rgba(168,85,247,.35);
+  position:relative;overflow:hidden;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+  cursor:default;
+}
+.feat::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(160deg,rgba(168,85,247,.08),transparent);
+  opacity:0;transition:opacity .25s;
+}
+.feat:hover{
+  transform:translateY(-4px);
+  border-color:rgba(168,85,247,.5);
+  box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 30px rgba(168,85,247,.12);
+}
+.feat:hover::before{opacity:1;}
+.feat-icon{font-size:28px;margin-bottom:12px;display:block;}
+.feat-name{
+  font-family:'Orbitron',monospace;font-weight:700;
+  font-size:11px;letter-spacing:2px;
+  color:#fff;margin-bottom:6px;
+  text-shadow:0 0 16px var(--pglow);
+}
+.feat-desc{
+  font-size:13px;font-weight:400;
+  color:rgba(192,132,252,.55);letter-spacing:.3px;
+  line-height:1.5;
+}
+
+/* ── IP + CTA ── */
+.cta-block{
+  width:100%;max-width:860px;
+  display:flex;align-items:center;gap:12px;
+  flex-wrap:wrap;
+  opacity:0;animation:up .9s .5s cubic-bezier(.16,1,.3,1) forwards;
+}
+
+.ip-group{
+  display:flex;align-items:stretch;flex:1;min-width:0;
+}
+.ip-tag{
+  font-family:'Press Start 2P',monospace;
+  font-size:9px;letter-spacing:2px;
+  color:var(--pk);
+  padding:0 16px;
+  background:rgba(232,121,249,.15);
+  border:1px solid rgba(232,121,249,.4);
+  border-right:none;
+  display:flex;align-items:center;
+  white-space:nowrap;
+  text-shadow:0 0 10px var(--pkglow);
+}
+.ip-val{
+  font-family:'Orbitron',monospace;font-weight:700;
+  font-size:clamp(14px,3vw,20px);
+  letter-spacing:3px;
+  color:#fff;
+  flex:1;
+  padding:16px 20px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(168,85,247,.25);
+  cursor:pointer;
+  transition:background .2s,border-color .2s;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 20px rgba(255,255,255,.2);
+}
+.ip-val:hover{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.5);}
+
+.btn-play{
+  font-family:'Orbitron',monospace;font-weight:700;
+  font-size:clamp(10px,2vw,14px);
+  letter-spacing:2px;color:#fff;
+  background:linear-gradient(135deg,var(--pu),var(--pk));
+  border:none;padding:0 36px;height:58px;
+  cursor:pointer;white-space:nowrap;
+  position:relative;overflow:hidden;
+  text-shadow:0 1px 4px rgba(0,0,0,.5);
+  box-shadow:0 0 32px rgba(168,85,247,.35),0 4px 16px rgba(0,0,0,.5);
+  transition:box-shadow .25s,transform .15s;
+  clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);
+}
+.btn-play::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent 60%);
+}
+.btn-play::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
+  transform:translateX(-100%);
+}
+.btn-play:hover{
+  box-shadow:0 0 60px rgba(168,85,247,.5),0 0 100px rgba(232,121,249,.2),0 8px 30px rgba(0,0,0,.5);
+  transform:translateY(-2px);
+}
+.btn-play:hover::after{animation:btn-shine .5s forwards;}
+@keyframes btn-shine{to{transform:translateX(200%);}}
+.btn-play:active{transform:translateY(1px);}
+
+/* ── FOOTER ── */
+.foot{
+  margin-top:48px;
+  font-family:'Press Start 2P',monospace;
+  font-size:7px;letter-spacing:2px;
+  color:rgba(168,85,247,.2);
+  opacity:0;animation:up .9s .6s cubic-bezier(.16,1,.3,1) forwards;
+}
+
+/* ── MODAL ── */
+.modal-bg{
+  display:none;
+  position:fixed;inset:0;z-index:500;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.8);
+  backdrop-filter:blur(8px);
+}
+.modal-bg.open{display:flex;}
+.modal{
+  background:linear-gradient(160deg,#1a0038,#0a0018);
+  border:1px solid rgba(168,85,247,.5);
+  border-top:2px solid var(--pm);
+  max-width:440px;width:90%;
+  padding:40px 32px;
+  position:relative;
+  box-shadow:0 0 80px rgba(168,85,247,.3),0 40px 80px rgba(0,0,0,.6);
+  animation:up .5s cubic-bezier(.16,1,.3,1) both;
+}
+/* corner dots */
+.modal::before,.modal::after{
+  content:'';position:absolute;width:8px;height:8px;background:var(--pm);
+}
+.modal::before{top:-1px;left:-1px;}
+.modal::after{top:-1px;right:-1px;}
+.modal-corner-b{
+  position:absolute;width:8px;height:8px;background:var(--pm);
+}
+.modal-corner-b.bl{bottom:-1px;left:-1px;}
+.modal-corner-b.br{bottom:-1px;right:-1px;}
+
+.modal-icon{font-size:44px;text-align:center;margin-bottom:16px;}
+.modal-title{
+  font-family:'Orbitron',monospace;font-weight:900;
+  font-size:16px;letter-spacing:3px;
+  color:#fff;text-align:center;margin-bottom:8px;
+  text-shadow:0 0 20px var(--pglow);
+}
+.modal-sub{
+  font-size:13px;color:rgba(192,132,252,.5);
+  text-align:center;letter-spacing:2px;
+  font-family:'Press Start 2P',monospace;
+  font-size:7px;margin-bottom:28px;
+}
+
+.steps{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.step{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 16px;
+  background:rgba(168,85,247,.06);
+  border:1px solid rgba(168,85,247,.15);
+  border-left:3px solid var(--pm);
+}
+.step-n{
+  font-family:'Orbitron',monospace;font-weight:900;
+  font-size:18px;color:var(--pm);
+  text-shadow:0 0 12px var(--pglow);
+  flex-shrink:0;min-width:24px;
+}
+.step-t{font-size:14px;color:rgba(250,245,255,.7);line-height:1.4;}
+.step-t b{color:var(--pl);}
+
+.modal-ip{
+  font-family:'Orbitron',monospace;font-weight:700;
+  font-size:18px;letter-spacing:3px;color:#fff;
+  text-align:center;padding:16px;
+  background:rgba(168,85,247,.1);
+  border:1px solid rgba(168,85,247,.4);
+  border-top:2px solid var(--pm);
+  cursor:pointer;
+  margin-bottom:8px;
+  transition:background .2s;
+  text-shadow:0 0 20px var(--pglow);
+}
+.modal-ip:hover{background:rgba(168,85,247,.2);}
+.modal-copied{
+  font-family:'Press Start 2P',monospace;font-size:7px;
+  color:rgba(192,132,252,.4);letter-spacing:2px;
+  text-align:center;margin-bottom:24px;
+}
+
+.modal-close{
+  width:100%;
+  font-family:'Orbitron',monospace;font-weight:700;
+  font-size:11px;letter-spacing:3px;color:rgba(192,132,252,.6);
+  background:transparent;border:1px solid rgba(168,85,247,.3);
+  padding:14px;cursor:pointer;
+  transition:border-color .2s,color .2s;
+}
+.modal-close:hover{border-color:rgba(168,85,247,.6);color:var(--pl);}
+
+/* ── UTILS ── */
+@keyframes up{
+  from{opacity:0;transform:translateY(28px);}
+  to{opacity:1;transform:translateY(0);}
 }
 </style>
 </head>
 <body>
 
-<div class="bg-stars"></div>
-<div class="pixel-float" id="pxfloat"></div>
-<div class="mc-ground" id="ground"></div>
+<div class="cursor" id="cur"></div>
+<div class="cursor-trail" id="trail"></div>
 
-<div class="wrap">
+<canvas id="bg-canvas"></canvas>
+<div class="grain"></div>
 
-  <div class="header-tag">
-    <span>⚡ ANÚNCIO OFICIAL ⚡</span>
+<div class="page">
+
+  <!-- Top strip -->
+  <div class="top-strip">
+    <div class="strip-line"></div>
+    <span class="strip-tag">⚡ ANÚNCIO OFICIAL</span>
+    <div class="strip-line"></div>
   </div>
 
-  <div class="title-block">
-    <div class="title-main">KAZU<span class="mc-accent">MC</span></div>
-  </div>
-
-  <div class="ls-wrap">
-    <div class="ls-badge">💀 &nbsp;LIFESTEAL&nbsp; 💀</div>
-  </div>
-
-  <div class="card">
-    <div class="c-tr"></div>
-    <div class="c-bl"></div>
-    <div class="c-br"></div>
-
-    <div class="launch-row">
-      <div>
-        <div class="launch-label">▶ Abertura do servidor</div>
-        <div class="launch-date">AMANHÃ</div>
-        <div class="launch-time">18<span style="opacity:.35">:</span>00<span class="time-tz">BRT</span></div>
-      </div>
-
-      <div class="divider-v"></div>
-
-      <div>
-        <div class="cd-label">▶ Contagem regressiva</div>
-        <div class="cd-timer">
-          <div class="cd-unit"><span class="cd-num" id="cd-h">--</span><div class="cd-lbl">Horas</div></div>
-          <div class="cd-colon">:</div>
-          <div class="cd-unit"><span class="cd-num" id="cd-m">--</span><div class="cd-lbl">Min</div></div>
-          <div class="cd-colon">:</div>
-          <div class="cd-unit"><span class="cd-num" id="cd-s">--</span><div class="cd-lbl">Seg</div></div>
-        </div>
-      </div>
+  <!-- Hero -->
+  <div class="hero">
+    <span class="eyebrow">💀 &nbsp; NOVO SERVIDOR &nbsp; 💀</span>
+    <div class="kazu-title">
+      <span class="kazu-k">KAZU</span><span class="kazu-mc">MC</span>
     </div>
-
-    <div class="features">
-      <div class="feat"><span class="feat-icon">❤️</span><div class="feat-text"><strong>LifeSteal</strong><span>Roube corações dos inimigos</span></div></div>
-      <div class="feat"><span class="feat-icon">⚔️</span><div class="feat-text"><strong>PvP Intenso</strong><span>Combate brutal e competitivo</span></div></div>
-      <div class="feat"><span class="feat-icon">💀</span><div class="feat-text"><strong>Eliminação</strong><span>Perca tudo ao morrer</span></div></div>
-      <div class="feat"><span class="feat-icon">🔮</span><div class="feat-text"><strong>Temporada</strong><span>Rankeado sazonal</span></div></div>
-    </div>
-
-    <div class="cta-row">
-      <div class="ip-box">
-        <div class="ip-label">IP</div>
-        <div class="ip-value" onclick="copyIP(this)">play.kazumc.com.br</div>
-      </div>
-      <button class="cta-btn" onclick="copyIP(document.querySelector('.ip-value'))">▶ ENTRAR NO SERVIDOR</button>
+    <div class="ls-pill">
+      ❤️&nbsp; LIFESTEAL &nbsp;❤️
     </div>
   </div>
 
-  <div class="bottom-bar">
-    <span>KazuMC · 2025 · Todos os direitos reservados</span>
+  <!-- Countdown -->
+  <div class="cd-section">
+    <div class="cd-label">// abre em</div>
+    <div class="cd-row">
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-h">00</span>
+        <div class="cd-unit-lbl">horas</div>
+      </div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-m">00</span>
+        <div class="cd-unit-lbl">min</div>
+      </div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-s">00</span>
+        <div class="cd-unit-lbl">seg</div>
+      </div>
+    </div>
+    <div class="launch-badge">
+      <span class="launch-when">AMANHÃ —</span>
+      <span class="launch-time">18:00 BRT</span>
+    </div>
   </div>
+
+  <!-- Features -->
+  <div class="features">
+    <div class="feat">
+      <span class="feat-icon">❤️</span>
+      <div class="feat-name">LIFESTEAL</div>
+      <div class="feat-desc">Roube corações dos inimigos ao vencer duelos</div>
+    </div>
+    <div class="feat">
+      <span class="feat-icon">⚔️</span>
+      <div class="feat-name">PVP BRUTAL</div>
+      <div class="feat-desc">Combate intenso, sem safe zones</div>
+    </div>
+    <div class="feat">
+      <span class="feat-icon">💀</span>
+      <div class="feat-name">RISCO REAL</div>
+      <div class="feat-desc">Perca corações ao morrer. Game over total</div>
+    </div>
+    <div class="feat">
+      <span class="feat-icon">🔮</span>
+      <div class="feat-name">TEMPORADA</div>
+      <div class="feat-desc">Rankeado sazonal com recompensas únicas</div>
+    </div>
+  </div>
+
+  <!-- IP + CTA -->
+  <div class="cta-block">
+    <div class="ip-group">
+      <div class="ip-tag">IP</div>
+      <div class="ip-val" id="ip-disp" onclick="copyIP()">kazumc.xyz</div>
+    </div>
+    <button class="btn-play" onclick="launchGame()">▶ &nbsp; JOGAR AGORA</button>
+  </div>
+
+  <div class="foot">KazuMC · LifeSteal · kazumc.xyz</div>
 
 </div>
 
+<!-- Modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-corner-b bl"></div>
+    <div class="modal-corner-b br"></div>
+    <div class="modal-icon">🎮</div>
+    <div class="modal-title">COMO ENTRAR</div>
+    <div class="modal-sub">// guia rápido</div>
+    <div class="steps">
+      <div class="step"><span class="step-n">1</span><span class="step-t">Abra o <b>Minecraft Java Edition</b></span></div>
+      <div class="step"><span class="step-n">2</span><span class="step-t">Clique em <b>Multijogador</b></span></div>
+      <div class="step"><span class="step-n">3</span><span class="step-t">Clique em <b>Adicionar servidor</b></span></div>
+      <div class="step"><span class="step-n">4</span><span class="step-t">Cole o IP e <b>conecte!</b></span></div>
+    </div>
+    <div class="modal-ip" id="modal-ip" onclick="copyIPModal()">kazumc.xyz</div>
+    <div class="modal-copied" id="modal-copied">clique para copiar o ip</div>
+    <button class="modal-close" onclick="closeModal()">FECHAR</button>
+  </div>
+</div>
+
 <script>
-// Countdown
-function getTarget() {
-  const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(18,0,0,0); return t;
-}
-function pad(n) { return String(n).padStart(2,'0'); }
-function tick() {
-  const diff = getTarget() - Date.now();
-  if (diff <= 0) { ['cd-h','cd-m','cd-s'].forEach(id=>document.getElementById(id).textContent='00'); return; }
-  document.getElementById('cd-h').textContent = pad(Math.floor(diff/3600000));
-  document.getElementById('cd-m').textContent = pad(Math.floor((diff%3600000)/60000));
-  document.getElementById('cd-s').textContent = pad(Math.floor((diff%60000)/1000));
-}
-tick(); setInterval(tick, 1000);
+/* ── Cursor ── */
+const cur = document.getElementById('cur');
+const trail = document.getElementById('trail');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  setTimeout(()=>{trail.style.left=mx+'px';trail.style.top=my+'px';},60);
+});
+document.querySelectorAll('button,[onclick]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cur.style.transform='translate(-50%,-50%) scale(2)');
+  el.addEventListener('mouseleave',()=>cur.style.transform='translate(-50%,-50%) scale(1)');
+});
 
-// Copy IP
-function copyIP(el) {
-  navigator.clipboard?.writeText('play.kazumc.com.br').catch(()=>{});
-  const orig = el.textContent; el.textContent = '✓ Copiado!';
-  setTimeout(()=>{ el.textContent = orig; }, 1500);
-}
+/* ── Canvas BG — floating MC-style pixel grid ── */
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,particles=[];
 
-// Ground blocks
-const gEl = document.getElementById('ground');
-const types = ['grass','grass','dirt','purp','stone','purp2','dirt','grass','purp','stone'];
-const types2 = ['dirt','stone','purp','dirt','stone','purp','stone','dirt','purp','dirt'];
-const cols = Math.ceil(window.innerWidth / 32) + 4;
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
+resize();window.addEventListener('resize',()=>{resize();init();});
 
-const row1 = document.createElement('div'); row1.className = 'mc-row';
-const row2 = document.createElement('div'); row2.className = 'mc-row';
-for (let i = 0; i < cols; i++) {
-  const b1 = document.createElement('div'); b1.className = 'mc-block ' + types[i % types.length]; row1.appendChild(b1);
-  const b2 = document.createElement('div'); b2.className = 'mc-block2 ' + types2[i % types2.length]; row2.appendChild(b2);
-}
-gEl.appendChild(row1); gEl.appendChild(row2);
-
-// Falling pixels
-const pxc = document.getElementById('pxfloat');
-const COLORS = ['#9b30ff','#c77dff','#5a0fa0','#ff4dff','#7a28d0','#6a22aa','#b44dff'];
-const EMOJIS = ['💜','⚔️','💀','🔮','✨','🟪'];
-for (let i = 0; i < 32; i++) {
-  const el = document.createElement('div');
-  el.className = 'px';
-  if (Math.random() < 0.2) {
-    el.textContent = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
-    el.style.fontSize = (Math.random()*12+8)+'px';
-  } else {
-    const s = (Math.random()*10+4); el.style.width=s+'px'; el.style.height=s+'px';
-    el.style.background = COLORS[Math.floor(Math.random()*COLORS.length)];
-    el.style.borderRadius = '1px';
-    el.style.boxShadow = '0 0 5px '+COLORS[0];
+class Particle{
+  constructor(){this.reset();}
+  reset(){
+    this.x=Math.random()*W;
+    this.y=Math.random()*H;
+    this.size=Math.floor(Math.random()*4+2)*2; // pixel sizes: 4,6,8,10
+    this.vx=(Math.random()-.5)*.3;
+    this.vy=(Math.random()-.5)*.3;
+    this.alpha=Math.random()*.4+.05;
+    const cols=['#7c3aed','#a855f7','#c084fc','#e879f9','#4a1080'];
+    this.col=cols[Math.floor(Math.random()*cols.length)];
   }
-  el.style.left = Math.random()*100+'vw';
-  el.style.animationDuration = (Math.random()*10+6)+'s';
-  el.style.animationDelay = (Math.random()*10)+'s';
-  pxc.appendChild(el);
+  update(){
+    this.x+=this.vx;this.y+=this.vy;
+    if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();
+  }
+  draw(){
+    ctx.globalAlpha=this.alpha;
+    ctx.fillStyle=this.col;
+    ctx.fillRect(Math.floor(this.x),Math.floor(this.y),this.size,this.size);
+  }
+}
+
+// Nebula blobs
+function drawNebula(){
+  ctx.globalAlpha=1;
+  const blobs=[
+    {x:W*.15,y:H*.3,r:W*.35,c:'rgba(124,58,237,0.12)'},
+    {x:W*.85,y:H*.7,r:W*.3,c:'rgba(232,121,249,0.08)'},
+    {x:W*.5,y:H*.1,r:W*.25,c:'rgba(168,85,247,0.07)'},
+  ];
+  blobs.forEach(b=>{
+    const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+    g.addColorStop(0,b.c);g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  });
+}
+
+function init(){
+  particles=[];
+  for(let i=0;i<90;i++)particles.push(new Particle());
+}
+
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  drawNebula();
+  particles.forEach(p=>{p.update();p.draw();});
+  ctx.globalAlpha=1;
+  requestAnimationFrame(loop);
+}
+init();loop();
+
+/* ── Countdown ── */
+function getTarget(){
+  const t=new Date();t.setDate(t.getDate()+1);t.setHours(18,0,0,0);return t;
+}
+function pad(n){return String(n).padStart(2,'0');}
+function tick(){
+  const d=getTarget()-Date.now();
+  if(d<=0){['cd-h','cd-m','cd-s'].forEach(id=>document.getElementById(id).textContent='00');return;}
+  document.getElementById('cd-h').textContent=pad(Math.floor(d/3600000));
+  document.getElementById('cd-m').textContent=pad(Math.floor((d%3600000)/60000));
+  document.getElementById('cd-s').textContent=pad(Math.floor((d%60000)/1000));
+}
+tick();setInterval(tick,1000);
+
+/* ── IP ── */
+function copyIP(){
+  navigator.clipboard?.writeText('kazumc.xyz').catch(()=>{});
+  const el=document.getElementById('ip-disp');
+  const o=el.textContent;el.textContent='✓ COPIADO!';
+  setTimeout(()=>el.textContent=o,1600);
+}
+
+/* ── Modal ── */
+function launchGame(){
+  const a=document.createElement('a');a.href='minecraft://kazumc.xyz';a.click();
+  navigator.clipboard?.writeText('kazumc.xyz').catch(()=>{});
+  setTimeout(()=>document.getElementById('modal').classList.add('open'),400);
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+function copyIPModal(){
+  navigator.clipboard?.writeText('kazumc.xyz').catch(()=>{});
+  const el=document.getElementById('modal-ip');
+  const cp=document.getElementById('modal-copied');
+  const o=el.textContent;
+  el.textContent='✓ COPIADO!';
+  cp.textContent='✓ ip copiado para a área de transferência';
+  cp.style.color='rgba(192,132,252,.8)';
+  setTimeout(()=>{el.textContent=o;cp.textContent='clique para copiar o ip';cp.style.color='';},1800);
 }
 </script>
 </body>
